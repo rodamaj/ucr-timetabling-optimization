@@ -1,28 +1,29 @@
-# Makefile para proyecto Python
+VENV := venv
 
-# Variables
-PYTHON = python3
-MAIN_FILE = src/main.py
+ifeq ($(OS),Windows_NT)
+SYSTEM_PYTHON := python
+PYTHON := $(VENV)/Scripts/python.exe
+else
+SYSTEM_PYTHON := python3
+PYTHON := $(VENV)/bin/python
+endif
 
-# Comandos principales
-.PHONY: run clean help
+.PHONY: setup run clean help
 
-# Ejecutar la aplicación
+setup:
+	$(SYSTEM_PYTHON) -m venv $(VENV)
+	$(PYTHON) -m pip install --requirement requirements.txt
+
 run:
-	@echo "Ejecutando aplicación..."
-	$(PYTHON) $(MAIN_FILE)
+	$(PYTHON) src/main.py
 
-# Limpiar archivos temporales
 clean:
-	@echo "Limpiando archivos temporales..."
-	find . -type f -name "*.pyc" -delete
-	find . -type d -name "__pycache__" -delete
-	find . -type f -name "parser.out" -delete
-	find . -type f -name "parsetab.py" -delete
+	find src -type f -name "*.pyc" -delete
+	find src -type d -name "__pycache__" -prune -exec rm -rf {} +
 
-# Mostrar ayuda
 help:
-	@echo "Comandos disponibles:"
-	@echo "  make run   - Ejecutar la aplicación"
-	@echo "  make clean - Limpiar archivos temporales"
-	@echo "  make help  - Mostrar esta ayuda"
+	@echo "Available commands:"
+	@echo "  make setup  Create venv and install requirements"
+	@echo "  make run    Run the application with venv"
+	@echo "  make clean  Remove generated temporary files"
+	@echo "  make help   Show this help"
